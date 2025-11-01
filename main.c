@@ -84,7 +84,7 @@ void disable_watchdogs() {
     TIMG1_WDTWPROTECT_REG = 0;               // Lock
 }
 
-void configure_pins_baremetal() {
+void configure_pins() {
     // Enable output for LED pins
     GPIO_ENABLE_W1TS_REG = (1 << GREEN_LED_PIN) | (1 << RED_LED_PIN);
 
@@ -120,7 +120,7 @@ void update_leds_for_state(State current_state) {
     }
 }
 
-Event get_next_event_baremetal() {
+Event get_next_event() {
     static int last_idtomon_state = 1; // Assume buttons are not pressed initially
     static int last_disturb_state = 1;
 
@@ -150,7 +150,7 @@ Event get_next_event_baremetal() {
 
 void app_main(void) {
     disable_watchdogs();
-    configure_pins_baremetal();
+    configure_pins();
 
     // small delay after pin configuration to allow pull-ups to stabilize.
     busy_delay_ms(10);
@@ -159,12 +159,12 @@ void app_main(void) {
     security_system.currentstate = state_idle;
     update_leds_for_state(security_system.currentstate);
 
-    get_next_event_baremetal();
+    get_next_event();
 
     int red_led_state = 0; // Used for toggling in alarm state
 
     while (1) {
-        Event event = get_next_event_baremetal();
+        Event event = get_next_event();
 
         if (event != event_none) {
             int num_transitions = sizeof(trans_table) / sizeof(Transition);
